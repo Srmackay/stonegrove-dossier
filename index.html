@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three Students — Stonegrove</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --paper: #F0EBE0;
+  --paper2: #E5DFD0;
+  --paper3: #D8D0BF;
+  --ink: #1A1A18;
+  --ink-mid: #4A4540;
+  --ink-faint: #9A9488;
+  --red-stamp: #8B1A1A;
+  --teal: #1A7A6A;
+  --teal-bright: #1A9B8A;
+  --gold: #8B6914;
+  --dark: #141E1D;
+  --dark2: #1C2B2A;
+  --cream: #F2EFE7;
+  --rule: #C0B8A8;
+  --folder-green: #2C4A3E;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: #111;
+  font-family: Georgia, serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── NOISE TEXTURE OVERLAY ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.4;
+}
+
+/* ─── COVER ─── */
+.cover {
+  min-height: 100vh;
+  background: var(--dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.cover-bg-text {
+  position: absolute;
+  font-size: clamp(120px, 20vw, 240px);
+  font-weight: 700;
+  color: rgba(255,255,255,0.018);
+  font-family: 'Courier New', monospace;
+  letter-spacing: -0.05em;
+  pointer-events: none;
+  user-select: none;
+  line-height: 1;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+
+.cover-seal {
+  width: 80px;
+  height: 80px;
+  border: 2px solid rgba(139,105,20,0.4);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 40px;
+  position: relative;
+}
+.cover-seal::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(139,105,20,0.2);
+  border-radius: 50%;
+}
+.cover-seal-text {
+  font-family: 'Courier New', monospace;
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  color: rgba(139,105,20,0.6);
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.cover-stamp-row {
+  font-size: 10px;
+  letter-spacing: 0.3em;
+  color: rgba(201,168,76,0.4);
+  text-transform: uppercase;
+  font-family: 'Courier New', monospace;
+  margin-bottom: 36px;
+}
+
+.cover h1 {
+  font-size: clamp(28px, 5vw, 54px);
+  font-weight: 400;
+  color: var(--cream);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  max-width: 620px;
+  margin: 0 auto 20px;
+}
+.cover h1 em {
+  font-style: italic;
+  color: rgba(139,105,20,0.9);
+}
+
+.cover-sub {
+  font-size: 16px;
+  color: rgba(242,239,231,0.4);
+  max-width: 420px;
+  margin: 0 auto 52px;
+  line-height: 1.8;
+}
+
+.cover-begin {
+  background: none;
+  border: 1px solid rgba(201,168,76,0.35);
+  color: rgba(201,168,76,0.7);
+  padding: 14px 48px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s;
+  border-radius: 1px;
+  position: relative;
+  overflow: hidden;
+}
+.cover-begin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(201,168,76,0.05);
+  transform: translateX(-100%);
+  transition: transform 0.3s;
+}
+.cover-begin:hover {
+  border-color: rgba(201,168,76,0.7);
+  color: rgba(201,168,76,1);
+}
+.cover-begin:hover::after { transform: translateX(0); }
+
+.cover-note {
+  position: absolute;
+  bottom: 28px;
+  font-size: 10px;
+  color: rgba(242,239,231,0.15);
+  font-family: 'Courier New', monospace;
+  letter-spacing: 0.12em;
+}
+
+/* ─── FOLDER ─── */
+.folder-wrapper {
+  display: none;
+  background: #111;
+  padding: 40px 0 80px;
+}
+.folder-wrapper.visible { display: block; }
+
+.intro-strip {
+  max-width: 680px;
+  margin: 0 auto 48px;
+  padding: 0 24px;
+  text-align: center;
+}
+.intro-strip .is-label {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: rgba(201,168,76,0.4);
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.intro-strip p {
+  font-size: 15px;
+  color: rgba(242,239,231,0.65);
+  line-height: 1.85;
+}
+
+/* FOLDER TABS */
+.folder-tabs {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+}
+.folder-tab {
+  padding: 8px 20px;
+  background: #1E2E2C;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(242,239,231,0.3);
+  border-radius: 3px 3px 0 0;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid rgba(255,255,255,0.04);
+  border-bottom: none;
+}
+.folder-tab.active {
+  background: var(--folder-green);
+  color: rgba(242,239,231,0.7);
+}
+.folder-tab:hover:not(.active) {
+  background: #253835;
+  color: rgba(242,239,231,0.45);
+}
+
+/* FOLDER BODY */
+.folder-body {
+  max-width: 740px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.folder-inner {
+  background: var(--folder-green);
+  padding: 6px;
+  box-shadow: 0 12px 60px rgba(0,0,0,0.6);
+}
+
+/* ─── DOSSIER ─── */
+.dossier {
+  background: var(--paper);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Paper texture */
+.dossier::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: 
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 27px,
+      rgba(0,0,0,0.025) 27px,
+      rgba(0,0,0,0.025) 28px
+    );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Red margin line */
+.dossier::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 72px;
+  bottom: 0;
+  width: 1px;
+  background: rgba(139,26,26,0.15);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.dossier-header {
+  background: #1A1A18;
+  padding: 16px 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.dh-ref {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.12em;
+}
+.dh-class {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  color: rgba(255,255,255,0.2);
+  letter-spacing: 0.15em;
+}
+
+/* SECTION A */
+.section-a {
+  padding: 32px 36px 24px 84px;
+  position: relative;
+  z-index: 2;
+}
+
+.section-a-label {
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.sa-label-right {
+  font-size: 8px;
+  color: rgba(139,26,26,0.5);
+}
+
+/* Handwritten-style annotation */
+.margin-note {
+  position: absolute;
+  left: 8px;
+  font-size: 9px;
+  color: rgba(139,26,26,0.5);
+  font-style: italic;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+}
+
+.student-photo-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.student-photo {
+  width: 64px;
+  height: 80px;
+  background: var(--paper2);
+  border: 1px solid var(--rule);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+.student-photo svg { opacity: 0.2; }
+.photo-staple {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px;
+  height: 4px;
+  background: #888;
+  border-radius: 1px;
+}
+
+.student-name {
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  margin-bottom: 3px;
+}
+.student-meta {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  color: var(--ink-faint);
+  letter-spacing: 0.1em;
+  line-height: 1.7;
+}
+
+.record-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--rule);
+  margin-bottom: 20px;
+}
+.rg-cell {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+}
+.rg-cell:nth-child(3n) { border-right: none; }
+.rg-cell:nth-last-child(-n+3) { border-bottom: none; }
+.rg-label {
+  font-family: 'Courier New', monospace;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 3px;
+}
+.rg-value { font-size: 13px; color: var(--ink); font-weight: 600; font-family: 'Courier New', monospace; }
+.rg-value.bad { color: var(--red-stamp); }
+.rg-value.warn { color: #8B5E0A; }
+.rg-value.ok { color: #2A5C2A; }
+
+.marks-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+  font-size: 12px;
+}
+.marks-table th {
+  font-family: 'Courier New', monospace;
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  padding: 5px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  font-weight: normal;
+  background: var(--paper2);
+}
+.marks-table td {
+  padding: 7px 10px;
+  border-bottom: 0.5px solid rgba(0,0,0,0.06);
+  color: var(--ink-mid);
+}
+.marks-table td.mark {
+  font-family: 'Courier New', monospace;
+  font-weight: 700;
+  font-size: 14px;
+}
+.marks-table td.mark.fail { color: var(--red-stamp); }
+.marks-table td.mark.pass { color: var(--ink); }
+.marks-table td.mark.good { color: #2A5C2A; }
+.marks-table tr.flagged { background: rgba(139,26,26,0.04); }
+
+/* Redaction bars */
+.redacted {
+  background: #1A1A18;
+  color: transparent !important;
+  border-radius: 1px;
+  display: inline-block;
+  user-select: none;
+}
+
+.official-note {
+  background: var(--paper2);
+  border-left: 3px solid var(--rule);
+  padding: 10px 14px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: var(--ink-mid);
+  line-height: 1.65;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+/* Handwritten annotation on note */
+.annotation {
+  position: absolute;
+  right: -4px;
+  top: -8px;
+  font-size: 10px;
+  color: rgba(26,90,170,0.6);
+  font-style: italic;
+  transform: rotate(3deg);
+  font-family: 'Courier New', monospace;
+  background: rgba(255,255,185,0.8);
+  padding: 2px 6px;
+  border: 1px solid rgba(200,180,0,0.3);
+}
+
+.stamp-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 12px;
+}
+.stamp {
+  border: 2.5px solid var(--red-stamp);
+  padding: 6px 14px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--red-stamp);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  opacity: 0.8;
+  display: inline-block;
+}
+.stamp.warn { border-color: #8B5E0A; color: #8B5E0A; transform: rotate(-2deg); }
+.stamp.third { transform: rotate(3deg); }
+
+/* ─── SEALED / SECTION B ─── */
+.section-b-wrapper {
+  border-top: 2px solid #2C3D3B;
+  background: #2C3D3B;
+  position: relative;
+  z-index: 2;
+}
+
+.sealed-row {
+  padding: 16px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sealed-label {
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+}
+.sealed-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sealed-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--red-stamp);
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+.sealed-dot.open { background: var(--teal-bright); animation: none; }
+
+.reveal-btn {
+  background: none;
+  border: 1px solid rgba(26,122,106,0.4);
+  color: rgba(26,155,138,0.7);
+  padding: 8px 22px;
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s;
+  border-radius: 1px;
+}
+.reveal-btn:hover {
+  background: rgba(26,122,106,0.08);
+  border-color: rgba(26,155,138,0.7);
+  color: var(--teal-bright);
+}
+.reveal-btn.done { opacity: 0.3; pointer-events: none; cursor: default; }
+
+/* SECTION B CONTENT */
+.section-b {
+  display: none;
+  background: #F5F1E8;
+  border-top: 2px solid #1A7A6A;
+  padding: 32px 36px 28px;
+  animation: slideDown 0.4s ease-out;
+}
+.section-b.visible { display: block; }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sb-label {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: rgba(26,155,138,0.5);
+  margin-bottom: 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(26,122,106,0.15);
+  display: flex;
+  justify-content: space-between;
+}
+.sb-label-right { color: #1A7A6A; opacity:0.6; }
+
+.real-role-block { margin-bottom: 24px; }
+.real-role {
+  font-size: 26px;
+  font-weight: 400;
+  color: #1A1A18;
+  margin-bottom: 3px;
+  line-height: 1.2;
+}
+.real-org {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  color: #1A7A6A;
+  letter-spacing: 0.12em;
+}
+
+.real-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.rc {
+  background: white;
+  border: 0.5px solid #C8C2B2;
+  padding: 12px 14px;
+  border-radius: 2px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+.rc-label {
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #1A7A6A;
+  margin-bottom: 4px;
+}
+.rc-val { font-size: 14px; color: #3A3530; line-height: 1.4; }
+.rc-val.hl { color: #1A7A6A; font-weight: 700; }
+
+/* Typewriter quote */
+.real-quote {
+  border-left: 3px solid #1A7A6A;
+  padding: 14px 20px;
+  margin: 0 0 20px;
+  background: #EEF7F4;
+}
+.rq-text {
+  font-size: 16px;
+  font-style: italic;
+  color: #2A2520;
+  line-height: 1.75;
+  margin-bottom: 6px;
+  min-height: 1em;
+}
+.rq-attr {
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  color: #1A7A6A;
+  letter-spacing: 0.12em;
+}
+.cursor {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  background: #1A7A6A;
+  margin-left: 1px;
+  vertical-align: text-bottom;
+  animation: blink 0.8s step-end infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+.what-missed {
+  background: #EEF7F4;
+  border: 1px solid #BFE0DA;
+  padding: 14px 18px;
+  border-radius: 2px;
+}
+.wm-label {
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #1A7A6A;
+  margin-bottom: 8px;
+}
+.wm-text { font-size: 14px; color: #3A3530; line-height: 1.75; }
+
+/* ─── BETWEEN DOSSIERS ─── */
+.between-dossiers {
+  height: 32px;
+  background: var(--folder-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bd-dots {
+  display: flex;
+  gap: 6px;
+}
+.bd-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(242,239,231,0.15);
+}
+
+/* ─── MINI BAR CHART ─── */
+.mini-chart {
+  margin: 20px 0 0;
+  background: white;
+  border: 0.5px solid #C8C2B2;
+  padding: 14px 16px;
+  border-radius: 2px;
+}
+.mc-label {
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #1A7A6A;
+  margin-bottom: 12px;
+}
+.mc-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+.mc-name {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: #5C5045;
+  width: 110px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mc-bar-wrap { flex: 1; height: 8px; background: #E8E4DA; border-radius: 2px; overflow: hidden; }
+.mc-bar { height: 100%; border-radius: 2px; transform: scaleX(0); transform-origin: left; transition: transform 0.6s ease-out; }
+.mc-bar.nd { background: var(--teal-bright); }
+.mc-bar.non { background: #B8B0A0; }
+.mc-val {
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  color: #5C5045;
+  width: 36px;
+  text-align: right;
+}
+.mc-val.hl { color: #1A7A6A; font-weight: 700; }
+
+/* ─── VERDICT ─── */
+.verdict-wrapper {
+  display: none;
+  max-width: 740px;
+  margin: 48px auto 0;
+  padding: 0 24px;
+}
+.verdict-wrapper.visible { display: block; }
+
+.verdict-card {
+  background: var(--dark2);
+  padding: 56px 52px;
+  text-align: center;
+  box-shadow: 0 8px 48px rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+}
+.verdict-card::before {
+  content: 'VERDICT';
+  position: absolute;
+  font-size: 140px;
+  font-weight: 700;
+  font-family: 'Courier New', monospace;
+  color: rgba(255,255,255,0.015);
+  letter-spacing: -0.05em;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%,-50%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.verdict-eyebrow {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+  color: rgba(201,168,76,0.4);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+.verdict-q {
+  font-size: clamp(18px,3vw,30px);
+  font-weight: 400;
+  color: var(--cream);
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  max-width: 560px;
+  margin: 0 auto 36px;
+}
+.verdict-q em { color: var(--teal-bright); font-style: italic; }
+
+.verdict-stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 20px;
+  margin: 36px 0;
+  text-align: left;
+}
+.vs { border-left: 2px solid rgba(201,168,76,0.3); padding-left: 16px; }
+.vs .vn { font-size: 26px; font-weight: 700; font-family: 'Courier New', monospace; color: var(--gold); line-height: 1; margin-bottom: 4px; }
+.vs .vl { font-size: 12px; color: rgba(242,239,231,0.6); line-height: 1.4; }
+
+.verdict-close {
+  font-size: 15px;
+  color: rgba(242,239,231,0.65);
+  line-height: 1.85;
+  max-width: 500px;
+  margin: 0 auto 36px;
+}
+
+.cta-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(26,122,106,0.15);
+  border: 1px solid rgba(26,155,138,0.4);
+  color: var(--teal-bright);
+  padding: 12px 28px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 1px;
+}
+.cta-primary:hover { background: rgba(26,122,106,0.25); border-color: rgba(26,155,138,0.7); }
+.cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px solid rgba(255,255,255,0.1);
+  color: rgba(255,255,255,0.3);
+  padding: 12px 28px;
+  font-family: 'Courier New', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 1px;
+}
+.cta-secondary:hover { border-color: rgba(255,255,255,0.25); color: rgba(255,255,255,0.5); }
+
+/* ─── APPENDIX ─── */
+.appendix-wrapper {
+  display: none;
+  max-width: 740px;
+  margin: 32px auto 0;
+  padding: 0 24px;
+}
+.appendix-wrapper.visible { display: block; }
+
+.app-toggle {
+  background: none;
+  border: 0.5px solid rgba(255,255,255,0.08);
+  color: rgba(255,255,255,0.2);
+  padding: 10px 24px;
+  font-family: 'Courier New', monospace;
+  font-size: 9px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: block;
+  margin: 0 auto 20px;
+  transition: all 0.2s;
+  border-radius: 1px;
+}
+.app-toggle:hover { color: rgba(255,255,255,0.4); border-color: rgba(255,255,255,0.2); }
+
+.app-body {
+  display: none;
+  background: var(--paper);
+  padding: 36px 40px;
+  box-shadow: 0 4px 32px rgba(0,0,0,0.4);
+  position: relative;
+}
+.app-body.visible { display: block; }
+.app-body::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 68px; bottom: 0;
+  width: 1px;
+  background: rgba(139,26,26,0.1);
+}
+.app-body h3 { font-size: 17px; color: var(--ink); font-weight: 400; margin-bottom: 10px; }
+.app-body p { font-size: 13px; color: var(--ink-mid); line-height: 1.75; margin-bottom: 14px; }
+.dt { width: 100%; border-collapse: collapse; font-size: 12px; margin: 14px 0; }
+.dt th { font-family: 'Courier New', monospace; font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-faint); padding: 6px 10px; text-align: left; border-bottom: 1px solid var(--rule); font-weight: normal; }
+.dt td { padding: 8px 10px; border-bottom: 0.5px solid var(--paper2); color: var(--ink-mid); }
+.dt td.strong { color: var(--teal); font-weight: 700; }
+
+/* ─── FOOTER ─── */
+footer {
+  max-width: 740px;
+  margin: 40px auto 0;
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  border-top: 0.5px solid rgba(255,255,255,0.06);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+footer .fl { font-size: 10px; color: rgba(255,255,255,0.15); font-family: 'Courier New', monospace; letter-spacing: 0.08em; }
+footer .fr { font-size: 10px; color: rgba(201,168,76,0.3); font-family: 'Courier New', monospace; letter-spacing: 0.08em; }
+
+@media(max-width:600px){
+  .section-a { padding-left: 24px; }
+  .dossier::after { left: 0; display: none; }
+  .record-grid { grid-template-columns: 1fr 1fr; }
+  .real-grid, .verdict-stats { grid-template-columns: 1fr; }
+  .verdict-card { padding: 40px 24px; }
+  .app-body { padding: 24px; }
+  .app-body::after { display: none; }
+}
+
+/* Verdict invite */
+.verdict-invite {
+  background: rgba(26,122,106,0.08);
+  border: 1px solid rgba(26,155,138,0.2);
+  border-radius: 4px;
+  padding: 24px 28px;
+  margin: 24px 0 0;
+  text-align: left;
+}
+.vi-label {
+  font-family: 'Courier New', monospace;
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(26,195,170,0.8);
+  margin-bottom: 10px;
+}
+.vi-text {
+  font-size: 14px;
+  color: rgba(242,239,231,0.7);
+  line-height: 1.75;
+  margin-bottom: 18px;
+}
+.vi-queries {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.vi-query {
+  display: block;
+  font-size: 13px;
+  font-style: italic;
+  color: rgba(26,195,170,0.8);
+  text-decoration: none;
+  padding: 8px 14px;
+  border-left: 2px solid rgba(26,155,138,0.3);
+  background: rgba(0,0,0,0.1);
+  transition: all 0.2s;
+  line-height: 1.5;
+}
+.vi-query:hover {
+  color: rgba(26,220,195,1);
+  border-left-color: rgba(26,195,170,0.7);
+  background: rgba(26,122,106,0.1);
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ COVER ═══ -->
+<div class="cover" id="cover">
+  <div class="cover-bg-text">RESTRICTED</div>
+  <div class="cover-seal">
+    <div class="cover-seal-text">STONEGROVE<br>UNIV.<br>EST. 642</div>
+  </div>
+  <div class="cover-stamp-row">Academic Records Office · Restricted Access · Case Files 2024</div>
+  <h1>The university said one thing.<br><em>The world said another.</em></h1>
+  <p class="cover-sub">Three students. Two verdicts each. Open the files.</p>
+  <button class="cover-begin" onclick="begin()">Open the files &nbsp;→</button>
+  <div class="cover-note">Stonegrove DEI Research Instrument · Disability Support Side-Quest · 2026</div>
+</div>
+
+<!-- ═══ FOLDER ═══ -->
+<div class="folder-wrapper" id="main">
+
+  <div class="intro-strip">
+    <div class="is-label">Three restricted case files · Academic record and graduate outcome</div>
+    <p>Read Section A of each file first. It contains the official academic record — exactly as it would appear in an institutional review. Then open Section B.</p>
+  </div>
+
+  <div class="folder-tabs">
+    <div class="folder-tab active" onclick="switchTab(0)">Case 01 · ADHD</div>
+    <div class="folder-tab" onclick="switchTab(1)">Case 02 · Dyslexia</div>
+    <div class="folder-tab" onclick="switchTab(2)">Case 03 · Communication</div>
+  </div>
+
+  <div class="folder-body">
+    <div class="folder-inner">
+
+      <!-- ═══ CASE 1: ADHD ═══ -->
+      <div class="dossier" id="case-0">
+        <div class="dossier-header">
+          <div class="dh-ref">SG-2019-4471 · ADHD (diagnosed Year 1) · BSc Innovation Management</div>
+          <div class="dh-class">Section A of 2 · Official Record</div>
+        </div>
+        <div class="section-a">
+          <div class="margin-note" style="top:120px">FLAGGED Y2</div>
+          <div class="section-a-label">
+            <span>Section A — Official Academic Record · Stonegrove University</span>
+            <span class="sa-label-right">SENSITIVE — RESTRICTED</span>
+          </div>
+          <div class="student-photo-row">
+            <div class="student-photo" style="width:80px;height:100px;overflow:hidden;border:1px solid var(--rule);flex-shrink:0;position:relative;">
+              <div class="photo-staple"></div>
+              <img src="marcus.jpg" alt="Marcus Thornfield" style="width:100%;height:100%;object-fit:cover;object-position:center top;" />
+            </div>
+            <div>
+              <div class="student-name">Marcus Thornfield</div>
+              <div class="student-meta">
+                STUDENT ID: SG-4471<br>
+                PROGRAMME: BSC INNOVATION MANAGEMENT<br>
+                ENROLLED: SEPTEMBER 2019<br>
+                DISABILITY REGISTERED: ADHD (INATTENTIVE TYPE)
+              </div>
+            </div>
+          </div>
+          <div class="record-grid">
+            <div class="rg-cell"><div class="rg-label">Year 1 Avg</div><div class="rg-value bad">52.4</div></div>
+            <div class="rg-cell"><div class="rg-label">Year 2 Avg</div><div class="rg-value bad">51.8</div></div>
+            <div class="rg-cell"><div class="rg-label">Year 3 Avg</div><div class="rg-value bad">50.9</div></div>
+            <div class="rg-cell"><div class="rg-label">Degree Class</div><div class="rg-value bad">2:2</div></div>
+            <div class="rg-cell"><div class="rg-label">Modules Failed</div><div class="rg-value bad">7 total</div></div>
+            <div class="rg-cell"><div class="rg-label">Progression Flags</div><div class="rg-value bad">2 (Y1, Y2)</div></div>
+          </div>
+          <table class="marks-table">
+            <thead><tr><th>Module</th><th>Type</th><th>Mark</th><th>Outcome</th></tr></thead>
+            <tbody>
+              <tr class="flagged"><td>Discrete Mathematics</td><td>Practical exam</td><td class="mark fail">46</td><td>FAIL</td></tr>
+              <tr class="flagged"><td>Capstone: Precision Artefact</td><td>Written coursework</td><td class="mark fail">47</td><td>FAIL</td></tr>
+              <tr class="flagged"><td>Land Law</td><td>Written exam</td><td class="mark fail">47</td><td>FAIL</td></tr>
+              <tr><td>Operations Management</td><td>Written exam</td><td class="mark pass">53</td><td>Pass</td></tr>
+              <tr><td>Leadership &amp; Change Mgmt</td><td>Written coursework</td><td class="mark pass">61</td><td>Pass</td></tr>
+              <tr><td>Innovation Management</td><td>Written coursework</td><td class="mark good">65</td><td>Pass</td></tr>
+            </tbody>
+          </table>
+          <div class="official-note">
+            <div class="annotation">see support log</div>
+            ACADEMIC PROGRESS NOTE: Student received disability support referral Year 1. Engagement pattern shows consistent under-performance in timed and structured assessments. Three tutorial interventions recorded Year 2. Week 6–8 attendance below threshold in Years 1 and 2. Student declined repeat year offer. Support plan in place.
+          </div>
+          <div class="stamp-row">
+            <div class="stamp">Lower second · 2:2</div>
+          </div>
+        </div>
+        <div class="section-b-wrapper">
+          <div class="sealed-row">
+            <div class="sealed-label">Section B — Graduate Outcome Record · Five years later</div>
+            <div class="sealed-indicator">
+              <div class="sealed-dot" id="dot-0"></div>
+              <button class="reveal-btn" id="btn-0" onclick="reveal(0)">Declassify &amp; open →</button>
+            </div>
+          </div>
+          <div class="section-b" id="sb-0">
+            <div class="sb-label">
+              <span>Section B — Graduate Outcome · Verified 2024</span>
+              <span class="sb-label-right">DECLASSIFIED</span>
+            </div>
+            <div class="real-role-block">
+              <div class="real-role">Senior Strategy Consultant</div>
+              <div class="real-org">MANAGEMENT CONSULTING · TIER-1 FIRM · LONDON</div>
+            </div>
+            <div class="real-grid">
+              <div class="rc"><div class="rc-label">Time to first role</div><div class="rc-val hl">5 months post-graduation</div></div>
+              <div class="rc"><div class="rc-label">Sector overrepresentation</div><div class="rc-val">ADHD graduates in consulting at 8.8% vs 5.6% non-ND — +3.2pts</div></div>
+              <div class="rc"><div class="rc-label">Role level</div><div class="rc-val hl">Professional track · promoted Year 2</div></div>
+              <div class="rc"><div class="rc-label">Degree cited in hiring?</div><div class="rc-val">Classification not referenced. Portfolio and interview decisive.</div></div>
+            </div>
+            <div class="real-quote">
+              <div class="rq-text" id="q-0"></div>
+              <div class="rq-attr">Marcus · 3 years post-graduation</div>
+            </div>
+            <div class="what-missed">
+              <div class="wm-label">What the academic record could not see</div>
+              <div class="wm-text">Marcus's highest marks came in open-ended, process-based assessments: Leadership &amp; Change Management (61), Innovation Management (65). The modules that rewarded rapid synthesis under less rigid conditions were the ones where his capability showed. Stonegrove had six modules of evidence. The assessment portfolio made those six the outliers rather than the signal.</div>
+            </div>
+            <div class="mini-chart" id="chart-0">
+              <div class="mc-label">ADHD graduate sector overrepresentation vs non-ND</div>
+              <div class="mc-row"><div class="mc-name">Craft &amp; making</div><div class="mc-bar-wrap"><div class="mc-bar nd" style="width:59.8%"></div></div><div class="mc-val hl">19.8%</div></div>
+              <div class="mc-row"><div class="mc-name">Architecture</div><div class="mc-bar-wrap"><div class="mc-bar nd" style="width:39.9%"></div></div><div class="mc-val hl">13.2%</div></div>
+              <div class="mc-row"><div class="mc-name">Consulting</div><div class="mc-bar-wrap"><div class="mc-bar nd" style="width:26.6%"></div></div><div class="mc-val hl">8.8%</div></div>
+              <div class="mc-row"><div class="mc-name">Consulting (non-ND)</div><div class="mc-bar-wrap"><div class="mc-bar non" style="width:17.0%"></div></div><div class="mc-val">5.6%</div></div>
+              <div class="mc-row"><div class="mc-name">Finance</div><div class="mc-bar-wrap"><div class="mc-bar nd" style="width:20.0%"></div></div><div class="mc-val hl">6.6%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="between-dossiers"><div class="bd-dots"><div class="bd-dot"></div><div class="bd-dot"></div><div class="bd-dot"></div></div></div>
+
+      <!-- ═══ CASE 2: DYSLEXIA ═══ -->
+      <div class="dossier" id="case-1" style="display:none">
+        <div class="dossier-header">
+          <div class="dh-ref">SG-2018-7823 · Dyslexia (diagnosed pre-entry) · BA Design &amp; Visual Culture</div>
+          <div class="dh-class">Section A of 2 · Official Record</div>
+        </div>
+        <div class="section-a">
+          <div class="margin-note" style="top:140px">AT RISK Y3</div>
+          <div class="section-a-label">
+            <span>Section A — Official Academic Record · Stonegrove University</span>
+            <span class="sa-label-right">SENSITIVE — RESTRICTED</span>
+          </div>
+          <div class="student-photo-row">
+            <div class="student-photo" style="width:80px;height:100px;overflow:hidden;border:1px solid var(--rule);flex-shrink:0;position:relative;">
+              <div class="photo-staple"></div>
+              <img src="priya.jpg" alt="Priya Osei-Mensah" style="width:100%;height:100%;object-fit:cover;object-position:center top;" />
+            </div>
+            <div>
+              <div class="student-name">Priya Osei-Mensah</div>
+              <div class="student-meta">
+                STUDENT ID: SG-7823<br>
+                PROGRAMME: BA DESIGN &amp; VISUAL CULTURE<br>
+                ENROLLED: SEPTEMBER 2018<br>
+                DISABILITY REGISTERED: DYSLEXIA (PRE-ENTRY DIAGNOSIS)
+              </div>
+            </div>
+          </div>
+          <div class="record-grid">
+            <div class="rg-cell"><div class="rg-label">Year 1 Avg</div><div class="rg-value bad">54.1</div></div>
+            <div class="rg-cell"><div class="rg-label">Year 2 Avg</div><div class="rg-value bad">53.4</div></div>
+            <div class="rg-cell"><div class="rg-label">Year 3 Avg</div><div class="rg-value bad">51.7</div></div>
+            <div class="rg-cell"><div class="rg-label">Degree Class</div><div class="rg-value bad">2:2</div></div>
+            <div class="rg-cell"><div class="rg-label">Modules Failed</div><div class="rg-value bad">6 total</div></div>
+            <div class="rg-cell"><div class="rg-label">Adjustments</div><div class="rg-value warn">+25% time, all</div></div>
+          </div>
+          <table class="marks-table">
+            <thead><tr><th>Module</th><th>Type</th><th>Mark</th><th>Outcome</th></tr></thead>
+            <tbody>
+              <tr class="flagged"><td>Research Methods in Media</td><td>Written coursework</td><td class="mark fail">44</td><td>FAIL</td></tr>
+              <tr class="flagged"><td>Organisational Behaviour</td><td>Multi-choice exam</td><td class="mark fail">46</td><td>FAIL</td></tr>
+              <tr class="flagged"><td>Social Media Cultures</td><td>Written exam</td><td class="mark fail">47</td><td>FAIL</td></tr>
+              <tr><td>Design Studio II</td><td>Professional artefact</td><td class="mark pass">56</td><td>Pass</td></tr>
+              <tr><td>Studio Practice</td><td>Professional artefact</td><td class="mark pass">58</td><td>Pass</td></tr>
+              <tr><td>Brand Identity Project</td><td>Professional artefact</td><td class="mark good">67</td><td>Pass</td></tr>
+            </tbody>
+          </table>
+          <div class="official-note">
+            <div class="annotation">inconsistent — why?</div>
+            ACADEMIC PROGRESS NOTE: Reasonable adjustments in place. Student shows significant variability across assessment types. Written examination performance consistently below coursework and artefact-based performance. Support services engaged Years 1 and 2. Reading speed and processing time below threshold for standard timed assessment conditions.
+          </div>
+          <div class="stamp-row">
+            <div class="stamp warn">At risk — reviewed Y3</div>
+          </div>
+        </div>
+        <div class="section-b-wrapper">
+          <div class="sealed-row">
+            <div class="sealed-label">Section B — Graduate Outcome Record · Five years later</div>
+            <div class="sealed-indicator">
+              <div class="sealed-dot" id="dot-1"></div>
+              <button class="reveal-btn" id="btn-1" onclick="reveal(1)">Declassify &amp; open →</button>
+            </div>
+          </div>
+          <div class="section-b" id="sb-1">
+            <div class="sb-label">
+              <span>Section B — Graduate Outcome · Verified 2023</span>
+              <span class="sb-label-right">DECLASSIFIED</span>
+            </div>
+            <div class="real-role-block">
+              <div class="real-role">Creative Director</div>
+              <div class="real-org">INDEPENDENT CREATIVE STUDIO · BRIXTON, LONDON</div>
+            </div>
+            <div class="real-grid">
+              <div class="rc"><div class="rc-label">Time to first role</div><div class="rc-val hl">4 months post-graduation</div></div>
+              <div class="rc"><div class="rc-label">Sector overrepresentation</div><div class="rc-val">Dyslexic graduates in creative industries at 23.3% vs 12.5% non-ND — nearly double</div></div>
+              <div class="rc"><div class="rc-label">Recognition</div><div class="rc-val hl">2 industry awards · Year 3 of studio</div></div>
+              <div class="rc"><div class="rc-label">Hiring basis</div><div class="rc-val">Portfolio. Not transcript.</div></div>
+            </div>
+            <div class="real-quote">
+              <div class="rq-text" id="q-1"></div>
+              <div class="rq-attr">Priya · 4 years post-graduation</div>
+            </div>
+            <div class="what-missed">
+              <div class="wm-label">What the academic record could not see</div>
+              <div class="wm-text">The variability in Priya's marks is the signal, not the noise. Professional artefact assessments — the ones closest to real creative work — show her performing 13–23 points above her written exam marks. Stonegrove had evidence of what she could do when assessed in her mode. The portfolio of weak written marks was louder than the portfolio of strong artefact marks. The creative industry knew which portfolio to look at.</div>
+            </div>
+            <div class="mini-chart" id="chart-1">
+              <div class="mc-label">Dyslexia graduate sector overrepresentation vs non-ND</div>
+              <div class="mc-row"><div class="mc-name">Creative industries</div><div class="mc-bar-wrap"><div class="mc-bar nd" style="width:70.4%"></div></div><div class="mc-val hl">23.3%</div></div>
+              <div class="mc-row"><div class="mc-name">Creative (non-ND)</div><div class="mc-bar-wrap"><div class="mc-bar non" style="width:37.8%"></div></div><div class="mc-val">12.5%</div></div>
+              <div class="mc-row"><div class="mc-name">Architecture</div><div class="mc-bar-wrap"><div class="mc-bar nd" style="width:49.3%"></div></div><div class="mc-val hl">16.3%</div></div>
+              <div class="mc-row"><div class="mc-name">Human resources</div><div class="mc-bar-wrap"><div class="mc-bar nd" style="width:35.1%"></div></div><div class="mc-val hl">11.6%</div></div>
+              <div class="mc-row"><div class="mc-name">HR (non-ND)</div><div class="mc-bar-wrap"><div class="mc-bar non" style="width:13.9%"></div></div><div class="mc-val">4.6%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="between-dossiers"><div class="bd-dots"><div class="bd-dot"></div><div class="bd-dot"></div><div class="bd-dot"></div></div></div>
+
+      <!-- ═══ CASE 3: COMMUNICATION ═══ -->
+      <div class="dossier" id="case-2" style="display:none">
+        <div class="dossier-header">
+          <div class="dh-ref">SG-2020-2156 · Communication disability (DLD, diagnosed Y2) · BA Architecture</div>
+          <div class="dh-class">Section A of 2 · Official Record</div>
+        </div>
+        <div class="section-a">
+          <div class="margin-note" style="top:130px">LATE DX</div>
+          <div class="section-a-label">
+            <span>Section A — Official Academic Record · Stonegrove University</span>
+            <span class="sa-label-right">SENSITIVE — RESTRICTED</span>
+          </div>
+          <div class="student-photo-row">
+            <div class="student-photo" style="width:80px;height:100px;overflow:hidden;border:1px solid var(--rule);flex-shrink:0;position:relative;">
+              <div class="photo-staple"></div>
+              <img src="declan.jpg" alt="Declan Ó Murchadha" style="width:100%;height:100%;object-fit:cover;object-position:center top;" />
+            </div>
+            <div>
+              <div class="student-name">Declan Ó Murchadha</div>
+              <div class="student-meta">
+                STUDENT ID: SG-2156<br>
+                PROGRAMME: BA ARCHITECTURE &amp; SPATIAL DESIGN<br>
+                ENROLLED: SEPTEMBER 2020<br>
+                DISABILITY REGISTERED: DLD YEAR 2 (NO SUPPORT YEAR 1)
+              </div>
+            </div>
+          </div>
+          <div class="record-grid">
+            <div class="rg-cell"><div class="rg-label">Year 1 Avg</div><div class="rg-value bad">52.5</div></div>
+            <div class="rg-cell"><div class="rg-label">Year 2 Avg</div><div class="rg-value bad">53.4</div></div>
+            <div class="rg-cell"><div class="rg-label">Year 3 Avg</div><div class="rg-value bad">50.9</div></div>
+            <div class="rg-cell"><div class="rg-label">Degree Class</div><div class="rg-value bad">Third</div></div>
+            <div class="rg-cell"><div class="rg-label">Modules Failed</div><div class="rg-value bad">8 total</div></div>
+            <div class="rg-cell"><div class="rg-label">Y3 Progress</div><div class="rg-value warn">Discretion review</div></div>
+          </div>
+          <table class="marks-table">
+            <thead><tr><th>Module</th><th>Type</th><th>Mark</th><th>Outcome</th></tr></thead>
+            <tbody>
+              <tr class="flagged"><td>Architectural History</td><td>Written exam</td><td class="mark fail">45</td><td>FAIL</td></tr>
+              <tr class="flagged"><td>Studio Critique: Verbal</td><td>Presentation</td><td class="mark fail">46</td><td>FAIL</td></tr>
+              <tr class="flagged"><td>Professional Practice Report</td><td>Written coursework</td><td class="mark fail">47</td><td>FAIL</td></tr>
+              <tr><td>Design Studio I</td><td>Professional artefact</td><td class="mark pass">62</td><td>Pass</td></tr>
+              <tr><td>Spatial Analysis Project</td><td>Professional artefact</td><td class="mark good">64</td><td>Pass</td></tr>
+              <tr><td>Site &amp; Environment Study</td><td>Professional artefact</td><td class="mark good">68</td><td>Pass</td></tr>
+            </tbody>
+          </table>
+          <div class="official-note">
+            <div class="annotation">spatial v strong</div>
+            ACADEMIC PROGRESS NOTE: DLD diagnosis confirmed Year 2. Verbal and written language processing difficulties affect performance in presentation and examination contexts. Spatial and visual reasoning appear strong in studio work. Academic writing support engaged Year 2. Student progressed to Year 3 on academic discretion review.
+          </div>
+          <div class="stamp-row">
+            <div class="stamp third">Third class</div>
+          </div>
+        </div>
+        <div class="section-b-wrapper">
+          <div class="sealed-row">
+            <div class="sealed-label">Section B — Graduate Outcome Record · Four years later</div>
+            <div class="sealed-indicator">
+              <div class="sealed-dot" id="dot-2"></div>
+              <button class="reveal-btn" id="btn-2" onclick="reveal(2)">Declassify &amp; open →</button>
+            </div>
+          </div>
+          <div class="section-b" id="sb-2">
+            <div class="sb-label">
+              <span>Section B — Graduate Outcome · Verified 2024</span>
+              <span class="sb-label-right">DECLASSIFIED</span>
+            </div>
+            <div class="real-role-block">
+              <div class="real-role">Associate Architect</div>
+              <div class="real-org">AWARD-WINNING PRACTICE · DUBLIN · SOCIAL HOUSING SPECIALISM</div>
+            </div>
+            <div class="real-grid">
+              <div class="rc"><div class="rc-label">Time to first role</div><div class="rc-val hl">6 months post-graduation</div></div>
+              <div class="rc"><div class="rc-label">Sector overrepresentation</div><div class="rc-val">Communication graduates in architecture at 21.1% vs 10.6% non-ND — double the rate</div></div>
+              <div class="rc"><div class="rc-label">Professional registration</div><div class="rc-val hl">ARB Part II underway</div></div>
+              <div class="rc"><div class="rc-label">Noted for</div><div class="rc-val">Spatial innovation. Community design leadership.</div></div>
+            </div>
+            <div class="real-quote">
+              <div class="rq-text" id="q-2"></div>
+              <div class="rq-attr">Declan · 3 years post-graduation</div>
+            </div>
+            <div class="what-missed">
+              <div class="wm-label">What the academic record could not see</div>
+              <div class="wm-text">Declan's studio marks — 62, 64, 68 — were 18–23 points higher than his written and verbal assessment marks. The progress note records that "spatial and visual reasoning appear strong." Appear. The institution observed the evidence of his capability and described it as something that appeared to exist. The architectural profession, when it saw the same evidence, hired him.</div>
+            </div>
+            <div class="mini-chart" id="chart-2">
+              <div class="mc-label">Communication graduate sector overrepresentation vs non-ND</div>
+              <div class="mc-row"><div class="mc-name">Architecture</div><div class="mc-bar-wrap"><div class="mc-bar nd" style="width:63.8%"></div></div><div class="mc-val hl">21.1%</div></div>
+              <div class="mc-row"><div class="mc-name">Architecture (non-ND)</div><div class="mc-bar-wrap"><div class="mc-bar non" style="width:32.1%"></div></div><div class="mc-val">10.6%</div></div>
+              <div class="mc-row"><div class="mc-name">NGO &amp; charity</div><div class="mc-bar-wrap"><div class="mc-bar nd" style="width:23.9%"></div></div><div class="mc-val hl">7.9%</div></div>
+              <div class="mc-row"><div class="mc-name">NGO (non-ND)</div><div class="mc-bar-wrap"><div class="mc-bar non" style="width:5.1%"></div></div><div class="mc-val">1.7%</div></div>
+              <div class="mc-row"><div class="mc-name">Consulting</div><div class="mc-bar-wrap"><div class="mc-bar nd" style="width:31.8%"></div></div><div class="mc-val hl">10.5%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /folder-inner -->
+  </div><!-- /folder-body -->
+
+  <!-- ═══ VERDICT ═══ -->
+  <div class="verdict-wrapper" id="verdict">
+    <div class="verdict-card">
+      <div class="verdict-eyebrow">Three files · Six verdicts · One question</div>
+      <p class="verdict-q">If the labour market can see what these students are worth —<br><em>why couldn't Stonegrove's assessments?</em></p>
+      <div class="verdict-stats">
+        <div class="vs"><div class="vn">2×</div><div class="vl">dyslexic graduates in creative industries vs non-ND peers</div></div>
+        <div class="vs"><div class="vn">2×</div><div class="vl">communication graduates in architecture vs non-ND peers</div></div>
+        <div class="vs"><div class="vn">51</div><div class="vl">modules where autistic students already outperform — proof of concept inside Stonegrove</div></div>
+      </div>
+      <p class="verdict-close">These students did not succeed despite their disabilities. They succeeded because the environments they entered valued the same capabilities that Stonegrove's assessments penalised. The question is not how to support these students better. It is whether the assessment system has a validity problem.</p>
+      <p class="verdict-close" style="margin-top:20px">Marcus, Priya and Declan are in the data. So are 5,997 other neurodivergent students. Stonegrove has seven years of records on every one of them. The gaps in Section A are not exceptional. They are consistent, statistically significant, and entirely visible to anyone who asks the right question.</p>
+      <div class="verdict-invite">
+        <div class="vi-label">Nobody asked — until now</div>
+        <p class="vi-text">The Stonegrove DEI Research Instrument lets you ask anything about these students in plain English, computed live from the full dataset. Start with what these files made you wonder.</p>
+        <div class="vi-queries">
+          <a class="vi-query" href="https://stonegrove-dei.vercel.app" target="_blank">"Which ND groups are underrepresented in professional roles after graduation?"</a>
+          <a class="vi-query" href="https://stonegrove-dei.vercel.app" target="_blank">"Show me modules where ND students outperform — what do they have in common?"</a>
+          <a class="vi-query" href="https://stonegrove-dei.vercel.app" target="_blank">"Compare assessment format gaps for autistic students"</a>
+        </div>
+        <a class="cta-primary" href="https://stonegrove-dei.vercel.app" target="_blank">Ask Stonegrove →</a>
+      </div>
+      <div class="cta-row" style="margin-top:16px">
+        <button class="cta-secondary" onclick="toggleApp()">+ View data appendix</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ APPENDIX ═══ -->
+  <div class="appendix-wrapper" id="appendix">
+    <div class="app-body" id="app-body">
+      <h3>Graduate sector overrepresentation — full data</h3>
+      <p>The three case files are fictional composites built from the real aggregate patterns in Stonegrove's synthetic dataset. The sector overrepresentation figures below are computed directly from the graduate outcomes data across 6,071 graduates.</p>
+      <table class="dt">
+        <thead><tr><th>ND group</th><th>Sector</th><th>ND graduates</th><th>Non-ND</th><th>Difference</th></tr></thead>
+        <tbody>
+          <tr><td>Dyslexia</td><td>Creative industries</td><td>23.3%</td><td>12.5%</td><td class="strong">+10.7pts · 1.9×</td></tr>
+          <tr><td>Communication</td><td>Architecture</td><td>21.1%</td><td>10.6%</td><td class="strong">+10.5pts · 2.0×</td></tr>
+          <tr><td>ADHD</td><td>Craft &amp; making</td><td>19.8%</td><td>13.3%</td><td class="strong">+6.5pts</td></tr>
+          <tr><td>Dyslexia</td><td>Human resources</td><td>11.6%</td><td>4.6%</td><td class="strong">+7.0pts · 2.5×</td></tr>
+          <tr><td>Communication</td><td>NGO &amp; charity</td><td>7.9%</td><td>1.7%</td><td class="strong">+6.2pts · 4.6×</td></tr>
+          <tr><td>Autistic</td><td>Education</td><td>6.4%</td><td>2.1%</td><td class="strong">+4.3pts · 3.0×</td></tr>
+          <tr><td>Autistic</td><td>Research &amp; academia</td><td>3.2%</td><td>1.0%</td><td class="strong">+2.2pts · 3.2×</td></tr>
+          <tr><td>ADHD</td><td>Management consulting</td><td>8.8%</td><td>5.6%</td><td class="strong">+3.2pts</td></tr>
+        </tbody>
+      </table>
+      <p style="font-style:italic;color:#9A9488;font-size:12px;margin-top:8px">All data from Stonegrove's synthetic dataset — a fictional university built from real UK HE patterns. Consistent with published sector research. Not for citation without real-data validation.</p>
+    </div>
+  </div>
+
+  <footer>
+    <div class="fl">Stonegrove University · Disability Support Side-Quest · King's College London Innovation Challenge 2026</div>
+    <div class="fr">stonegrove-dei.vercel.app</div>
+  </footer>
+
+</div><!-- /folder-wrapper -->
+
+<script>
+let revealed = 0;
+let currentTab = 0;
+
+const quotes = [
+  "Consulting rewards the ability to move fast between problems, hold ambiguity, and synthesise under pressure. Those are things I've done my whole life. University measured whether I could sit still for three hours and retrieve information on demand. Those are not the same skill.",
+  "My brain makes connections between things other people don't see as connected. That's not a learning difficulty. It's how good creative work happens. University kept measuring whether I could write about it in two hours. The industry measures whether I can do it.",
+  "I think in three dimensions. I always have. Writing about a building is not the same as designing one. The studio work was where I showed what I could do — the exams were where the university showed what it couldn't see."
+];
+
+function begin() {
+  document.getElementById('cover').style.display = 'none';
+  document.getElementById('main').classList.add('visible');
+  window.scrollTo(0,0);
+}
+
+function switchTab(n) {
+  // Show/hide dossiers
+  for(let i = 0; i < 3; i++) {
+    document.getElementById('case-' + i).style.display = (i === n) ? 'block' : 'none';
+  }
+  // Update tabs
+  document.querySelectorAll('.folder-tab').forEach((t,i) => {
+    t.classList.toggle('active', i === n);
+  });
+  currentTab = n;
+  window.scrollTo({ top: document.querySelector('.folder-tabs').offsetTop - 40, behavior: 'smooth' });
+}
+
+function typewriter(elementId, text, speed, callback) {
+  const el = document.getElementById(elementId);
+  el.innerHTML = '';
+  const cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  el.appendChild(cursor);
+  
+  let i = 0;
+  function type() {
+    if (i < text.length) {
+      el.insertBefore(document.createTextNode(text[i]), cursor);
+      i++;
+      setTimeout(type, speed + Math.random() * 20);
+    } else {
+      cursor.style.display = 'none';
+      if (callback) callback();
+    }
+  }
+  type();
+}
+
+function animateBars(chartId) {
+  const chart = document.getElementById(chartId);
+  if (!chart) return;
+  const bars = chart.querySelectorAll('.mc-bar');
+  bars.forEach(bar => {
+    bar.style.transform = 'scaleX(0)';
+    setTimeout(() => {
+      bar.style.transform = 'scaleX(1)';
+    }, 100);
+  });
+}
+
+function reveal(n) {
+  const sb = document.getElementById('sb-' + n);
+  const btn = document.getElementById('btn-' + n);
+  const dot = document.getElementById('dot-' + n);
+  
+  sb.classList.add('visible');
+  btn.classList.add('done');
+  btn.textContent = 'Declassified';
+  dot.classList.add('open');
+  
+  // Start typewriter
+  setTimeout(() => {
+    typewriter('q-' + n, quotes[n], 18, () => {
+      animateBars('chart-' + n);
+    });
+  }, 300);
+
+  // Scroll to reveal
+  setTimeout(() => {
+    sb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 150);
+
+  revealed++;
+  
+  // After all three, show verdict
+  if (revealed >= 3) {
+    setTimeout(() => {
+      const verdict = document.getElementById('verdict');
+      verdict.classList.add('visible');
+      verdict.style.animation = 'fadeIn 0.6s ease-out';
+      setTimeout(() => {
+        verdict.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 400);
+    }, 1200);
+  }
+
+  // Auto-advance tab hint
+  if (n < 2) {
+    setTimeout(() => {
+      const nextTab = document.querySelectorAll('.folder-tab')[n + 1];
+      nextTab.style.transition = 'all 0.3s';
+      nextTab.style.borderColor = 'rgba(26,155,138,0.5)';
+      nextTab.style.color = 'rgba(242,239,231,0.6)';
+    }, 2000);
+  }
+}
+
+function toggleApp() {
+  const body = document.getElementById('app-body');
+  const wrapper = document.getElementById('appendix');
+  wrapper.style.display = 'block';
+  body.classList.toggle('visible');
+  const btn = document.querySelector('.cta-secondary');
+  btn.textContent = body.classList.contains('visible') ? '− Hide data appendix' : '+ View data appendix';
+  if (body.classList.contains('visible')) {
+    setTimeout(() => body.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+}
+</script>
+
+</body>
+</html>
